@@ -23,7 +23,11 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
     }
   }, [key, initialValue]);
 
-  const storedValue = useSyncExternalStore(subscribe, getSnapshot, () => initialValue);
+  const storedValue = useSyncExternalStore(
+    typeof window === 'undefined' ? () => () => {} : subscribe,
+    getSnapshot,
+    () => initialValue
+  );
 
   const setValue = useCallback(
     (value: T | ((val: T) => T)) => {
