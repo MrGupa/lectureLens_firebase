@@ -12,16 +12,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function LecturePage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams();
+  const id = params.id as string;
   const [lectures] = useLocalStorage<Lecture[]>('lectures', []);
   const [lecture, setLecture] = useState<Lecture | undefined | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
-    const foundLecture = lectures.find((l) => l.id === params.id);
+    const foundLecture = lectures.find((l) => l.id === id);
     setLecture(foundLecture);
-  }, [lectures, params.id]);
+  }, [lectures, id]);
 
   useEffect(() => {
     if (lecture?.audioUrl) {

@@ -9,14 +9,15 @@ import { type Lecture } from '@/lib/types';
 import QuizView from '@/components/quiz-view';
 
 export default function QuizPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams();
+  const id = params.id as string;
   const [lectures] = useLocalStorage<Lecture[]>('lectures', []);
   const [lecture, setLecture] = useState<Lecture | undefined | null>(null);
 
   useEffect(() => {
-    const foundLecture = lectures.find((l) => l.id === params.id);
+    const foundLecture = lectures.find((l) => l.id === id);
     setLecture(foundLecture);
-  }, [lectures, params.id]);
+  }, [lectures, id]);
 
   if (lecture === null) {
     return (
@@ -32,7 +33,7 @@ export default function QuizPage() {
 
   return (
     <div className="container mx-auto max-w-3xl py-8 px-4 sm:px-6 lg:px-8">
-      <Link href={`/lectures/${params.id}`} className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground mb-4">
+      <Link href={`/lectures/${id}`} className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground mb-4">
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to Lecture
       </Link>

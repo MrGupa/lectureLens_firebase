@@ -98,11 +98,11 @@ export default function LectureRecorder() {
         return;
       }
       
-      const newId = new Date().toISOString();
+      const newId = Date.now().toString();
       const newLecture: Lecture = {
         id: newId,
-        title: `Lecture - ${new Date(newId).toLocaleString()}`,
-        date: newId,
+        title: `Lecture - ${new Date(parseInt(newId)).toLocaleString()}`,
+        date: new Date(parseInt(newId)).toISOString(),
         audioUrl: base64Audio,
         transcript: data.transcript,
         summary: data.summary,
