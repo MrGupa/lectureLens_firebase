@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+
+function subscribe(callback: () => void) {
+  window.addEventListener('storage', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+  };
+}
 
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  
-  const readValue = useCallback((): T => {
+  const getSnapshot = () => {
     if (typeof window === 'undefined') {
       return initialValue;
     }
@@ -15,35 +21,27 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
       console.warn(`Error reading localStorage key “${key}”:`, error);
       return initialValue;
     }
-  }, [initialValue, key]);
-
-  const [storedValue, setStoredValue] = useState<T>(() => readValue());
-
-  const setValue = (value: T | ((val: T) => T)) => {
-    if (typeof window == 'undefined') {
-      console.warn(
-        `Tried setting localStorage key “${key}” even though environment is not a client`
-      );
-    }
-
-    try {
-      const newValue = value instanceof Function ? value(storedValue) : value;
-      window.localStorage.setItem(key, JSON.stringify(newValue));
-      setStoredValue(newValue);
-      window.dispatchEvent(new StorageEvent("storage", { key }));
-    } catch (error) {
-      console.warn(`Error setting localStorage key “${key}”:`, error);
-    }
   };
 
-  useSyncExternalStore(
-    (callback) => {
-      window.addEventListener("storage", callback);
-      return () => window.removeEventListener("storage", callback);
+  const storedValue = useSyncExternalStore(subscribe, getSnapshot, () => initialValue);
+
+  const setValue = useCallback(
+    (value: T | ((val: T) => T)) => {
+      if (typeof window === 'undefined') {
+        console.warn(`Tried setting localStorage key “${key}” even though environment is not a client`);
+        return;
+      }
+
+      try {
+        const currentValue = getSnapshot();
+        const newValue = value instanceof Function ? value(currentValue) : value;
+        window.localStorage.setItem(key, JSON.stringify(newValue));
+        window.dispatchEvent(new StorageEvent('storage', { key }));
+      } catch (error) {
+        console.warn(`Error setting localStorage key “${key}”:`, error);
+      }
     },
-    () => {
-      setStoredValue(readValue());
-    }
+    [key] // getSnapshot is not needed as a dependency
   );
 
   return [storedValue, setValue];
