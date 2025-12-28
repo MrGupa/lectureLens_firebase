@@ -3,25 +3,33 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
-import { ArrowLeft, BookOpen, FileText, HelpCircle, Loader2, Pause, Play, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileText, HelpCircle, Loader2, Pause, Play, Edit, Check } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { type Lecture } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LecturePage() {
   const params = useParams();
   const id = params.id as string;
-  const [lectures] = useLocalStorage<Lecture[]>('lectures', []);
+  const [lectures, setLectures] = useLocalStorage<Lecture[]>('lectures', []);
   const [lecture, setLecture] = useState<Lecture | undefined | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const { toast } = useToast();
 
   useEffect(() => {
     const foundLecture = lectures.find((l) => l.id === id);
     setLecture(foundLecture);
+    if (foundLecture) {
+      setNewTitle(foundLecture.title);
+    }
   }, [lectures, id]);
 
   useEffect(() => {
@@ -55,6 +63,27 @@ export default function LecturePage() {
       }
     }
   };
+
+  const handleTitleSave = () => {
+    if (!newTitle.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Lecture title cannot be empty.',
+      });
+      return;
+    }
+    setLectures((prevLectures) =>
+      prevLectures.map((l) =>
+        l.id === id ? { ...l, title: newTitle.trim() } : l
+      )
+    );
+    setIsEditingTitle(false);
+    toast({
+      title: 'Success',
+      description: 'Lecture title updated.',
+    });
+  };
   
   if (lecture === null) {
     return (
@@ -75,13 +104,32 @@ export default function LecturePage() {
         Back to all lectures
       </Link>
       
-      <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl truncate">{lecture.title}</h1>
+      <div className="flex flex-col md:flex-row justify-between md:items-start mb-6 gap-4">
+        <div className="flex-1 min-w-0">
+          {isEditingTitle ? (
+            <form action={handleTitleSave} className="flex items-center gap-2">
+              <Input
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                className="text-3xl font-bold h-auto p-0 border-0 shadow-none focus-visible:ring-0"
+                autoFocus
+              />
+              <Button type="submit" size="icon">
+                <Check className="h-5 w-5" />
+              </Button>
+            </form>
+          ) : (
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl truncate">{lecture.title}</h1>
+              <Button variant="ghost" size="icon" onClick={() => setIsEditingTitle(true)}>
+                <Edit className="h-5 w-5" />
+              </Button>
+            </div>
+          )}
           <p className="mt-1 text-muted-foreground">{new Date(lecture.date).toLocaleString()}</p>
         </div>
         {lecture.audioUrl && (
-          <Button onClick={toggleAudio} variant="outline">
+          <Button onClick={toggleAudio} variant="outline" className="flex-shrink-0 mt-2 md:mt-0">
             {isPlaying ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
             {isPlaying ? 'Pause Recording' : 'Play Recording'}
           </Button>
