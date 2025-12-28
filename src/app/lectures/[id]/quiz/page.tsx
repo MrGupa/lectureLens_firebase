@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { type Lecture } from '@/lib/types';
 import QuizView from '@/components/quiz-view';
 
-export default function QuizPage({ params }: { params: { id: string } }) {
+export default function QuizPage() {
+  const params = useParams<{ id: string }>();
   const [lectures] = useLocalStorage<Lecture[]>('lectures', []);
   const [lecture, setLecture] = useState<Lecture | undefined | null>(null);
 

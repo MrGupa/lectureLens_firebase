@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { ArrowLeft, BookOpen, FileText, HelpCircle, Loader2, Pause, Play } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { type Lecture } from '@/lib/types';
@@ -11,7 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-export default function LecturePage({ params }: { params: { id: string } }) {
+export default function LecturePage() {
+  const params = useParams<{ id: string }>();
   const [lectures] = useLocalStorage<Lecture[]>('lectures', []);
   const [lecture, setLecture] = useState<Lecture | undefined | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
