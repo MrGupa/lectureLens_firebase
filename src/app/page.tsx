@@ -93,8 +93,8 @@ export default function Home() {
             {sortedLectures.map((lecture) => (
               <Card key={lecture.id} className="flex flex-col hover:shadow-lg transition-shadow">
                 <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div className="flex-grow">
+                  <div className="flex justify-between items-start gap-2">
+                    <div className="flex-1 min-w-0">
                       <CardTitle className="truncate pr-2">{lecture.title}</CardTitle>
                       <CardDescription>{new Date(lecture.date).toLocaleDateString()}</CardDescription>
                     </div>
