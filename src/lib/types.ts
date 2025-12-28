@@ -1,6 +1,8 @@
 export interface QuizAttempt {
   question: string;
   answer: string;
+  isCorrect?: boolean;
+  feedback?: string;
 }
 
 export interface Lecture {
