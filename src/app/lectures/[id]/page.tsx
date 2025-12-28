@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
-import { ArrowLeft, BookOpen, FileText, HelpCircle, Loader2, Pause, Play } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileText, HelpCircle, Loader2, Pause, Play, Trash2 } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { type Lecture } from '@/lib/types';
 import { Button } from '@/components/ui/button';
