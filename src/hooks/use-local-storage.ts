@@ -10,7 +10,7 @@ function subscribe(callback: () => void) {
 }
 
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  const getSnapshot = () => {
+  const getSnapshot = useCallback(() => {
     if (typeof window === 'undefined') {
       return initialValue;
     }
@@ -21,7 +21,7 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
       console.warn(`Error reading localStorage key “${key}”:`, error);
       return initialValue;
     }
-  };
+  }, [key, initialValue]);
 
   const storedValue = useSyncExternalStore(subscribe, getSnapshot, () => initialValue);
 
@@ -41,7 +41,7 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
         console.warn(`Error setting localStorage key “${key}”:`, error);
       }
     },
-    [key] // getSnapshot is not needed as a dependency
+    [key, getSnapshot]
   );
 
   return [storedValue, setValue];
